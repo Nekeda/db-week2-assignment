@@ -1,0 +1,42 @@
+USE saleDB
+
+-- List all customers with their sales representatives
+SELECT c.customerNumber, c.customerName, e.firstName, e.lastName, e.email
+FROM customers c
+LEFT JOIN employees e ON c.salesRepEmployeeNumber = e.employeeNumber
+ORDER BY c.customerName;
+
+-- Find the top 5 best-selling products (by quantity)
+SELECT p.productName, SUM(od.quantityOrdered) AS total_sold
+FROM orderdetails od
+JOIN products p ON od.productCode = p.productCode
+GROUP BY p.productName
+ORDER BY total_sold DESC
+LIMIT 5;
+
+-- Total sales per customer
+SELECT c.customerName, SUM(od.quantityOrdered * od.priceEach) AS total_sales
+FROM customers c
+JOIN orders o ON c.customerNumber = o.customerNumber
+JOIN orderdetails od ON o.orderNumber = od.orderNumber
+GROUP BY c.customerName
+ORDER BY total_sales DESC;
+
+
+-- Monthly sales trend
+SELECT DATE_FORMAT(o.orderDate, '%Y-%m') AS month, 
+       SUM(od.quantityOrdered * od.priceEach) AS monthly_sales
+FROM orders o
+JOIN orderdetails od ON o.orderNumber = od.orderNumber
+GROUP BY month
+ORDER BY month;
+
+
+-- Sales per employee (sales rep performance)
+SELECT e.firstName, e.lastName, SUM(od.quantityOrdered * od.priceEach) AS total_sales
+FROM employees e
+JOIN customers c ON e.employeeNumber = c.salesRepEmployeeNumber
+JOIN orders o ON c.customerNumber = o.customerNumber
+JOIN orderdetails od ON o.orderNumber = od.orderNumber
+GROUP BY e.employeeNumber
+ORDER BY total_sales DESC;
